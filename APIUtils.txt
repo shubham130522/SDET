@@ -1,0 +1,29 @@
+import io.restassured.RestAssured;
+import io.restassured.response.Response;
+
+public class ApiUtils {
+    public static Response postWithAuth(String url, String bearerToken, String body) {
+        return RestAssured
+            .given()
+            .auth().oauth2(bearerToken)
+            .contentType("application/json")
+            .body(body)
+            .post(url);
+    }
+
+    public static Response getWithAuth(String url, String bearerToken) {
+        return RestAssured
+            .given()
+            .auth().oauth2(bearerToken)
+            .get(url);
+    }
+
+    public static Response putWithAuth(String url, String bearerToken, String body) {
+        return RestAssured
+            .given()
+            .auth().oauth2(bearerToken)
+            .contentType("application/json")
+            .body(body)
+            .put(url);
+    }
+}

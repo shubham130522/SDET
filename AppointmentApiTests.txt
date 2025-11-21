@@ -1,0 +1,75 @@
+import io.restassured.response.Response;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+public class AppointmentApiTests {
+    private final String BASE_URL = "https://healthapp.yaksha.com/api/";
+    private final String BEARER_TOKEN = "YOUR_BEARER_TOKEN"; // Should come from config
+
+    // 10. Create Appointment With Auth
+    @Test
+    public void tc10_CreateAppointmentWithAuth() {
+        String endpoint = BASE_URL + "Appointment/AddAppointment";
+        String requestBody = "{...}"; // Build as per API spec/XLSX
+
+        Response response = ApiUtils.postWithAuth(endpoint, BEARER_TOKEN, requestBody);
+        Assert.assertEquals(response.getStatusCode(), 200);
+        Assert.assertEquals(response.path("status"), "OK");
+        Assert.assertNotNull(response.path("AppointmentId"));
+    }
+
+    // 11. Cancel Appointment
+    @Test
+    public void tc11_CancelAppointmentWithAuth() {
+        String endpoint = BASE_URL + "Appointment/AppoinmentStatus?appointmentId=<id>&status=cancelled";
+        String requestBody = "{}";
+        Response response = ApiUtils.putWithAuth(endpoint, BEARER_TOKEN, requestBody);
+
+        Assert.assertEquals(response.getStatusCode(), 200);
+        Assert.assertEquals(response.path("status"), "OK");
+    }
+
+    // 12. Search Patient
+    @Test
+    public void tc12_SearchPatientWithAuth() {
+        String endpoint = BASE_URL + "Patient/SearchRegisteredPatient?search=Test";
+        Response response = ApiUtils.getWithAuth(endpoint, BEARER_TOKEN);
+
+        Assert.assertEquals(response.getStatusCode(), 200);
+        Assert.assertEquals(response.path("status"), "OK");
+    }
+
+    // 13. Retrieve Appointments For Performer
+    @Test
+    public void tc13_BookingListWithAuthInRange() {
+        String endpoint = BASE_URL + "Appointment/Appointments?FromDate=2025-01-01&ToDate=2025-11-21&performerId=123&status=new";
+        Response response = ApiUtils.getWithAuth(endpoint, BEARER_TOKEN);
+
+        Assert.assertEquals(response.getStatusCode(), 200);
+        Assert.assertEquals(response.path("status"), "OK");
+    }
+
+    // 14. Retrieve Main Store Details
+    @Test
+    public void tc14_RetrieveMainStoreDetailsWithAuth() {
+        String endpoint = BASE_URL + "PharmacySettings/MainStore";
+        Response response = ApiUtils.getWithAuth(endpoint, BEARER_TOKEN);
+
+        Assert.assertEquals(response.getStatusCode(), 200);
+        Assert.assertEquals(response.path("status"), "OK");
+        Assert.assertNotNull(response.path("Name"));
+        Assert.assertNotNull(response.path("StoreId"));
+    }
+
+    // 15. Retrieve Pharmacy Stores List
+    @Test
+    public void tc15_RetrievePharmacyStoresWithAuth() {
+        String endpoint = BASE_URL + "Dispensary/PharmacyStores";
+        Response response = ApiUtils.getWithAuth(endpoint, BEARER_TOKEN);
+
+        Assert.assertEquals(response.getStatusCode(), 200);
+        Assert.assertEquals(response.path("status"), "OK");
+        Assert.assertNotNull(response.path("Stored"));
+        Assert.assertNotNull(response.path("Name"));
+    }
+}
